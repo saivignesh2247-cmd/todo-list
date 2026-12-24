@@ -28,7 +28,10 @@ body {
     margin: auto;
 }
 
-/* HERO */
+
+/* =================================
+   HERO SECTION
+================================= */
 
 .hero {
     min-height: 390px;
@@ -161,7 +164,10 @@ body {
     pointer-events: none;
 }
 
-/* TASK SECTION */
+
+/* =================================
+   TASK SECTION
+================================= */
 
 .task-section {
     margin-top: 25px;
@@ -207,7 +213,10 @@ body {
     letter-spacing: 1px;
 }
 
-/* INPUT */
+
+/* =================================
+   TASK INPUT
+================================= */
 
 .task-form {
     display: flex;
@@ -225,6 +234,7 @@ body {
     color: white;
     outline: none;
     font-family: inherit;
+    transition: border-color .2s ease;
 }
 
 .task-form input {
@@ -245,6 +255,15 @@ body {
     font-weight: 800;
     cursor: pointer;
     letter-spacing: .5px;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.task-form button:hover {
+    background: #ffd83d;
+}
+
+.task-form button:active {
+    transform: scale(.97);
 }
 
 .task-form button span {
@@ -252,7 +271,10 @@ body {
     margin-left: 5px;
 }
 
-/* TOOLBAR */
+
+/* =================================
+   TOOLBAR & FILTERS
+================================= */
 
 .task-toolbar {
     display: flex;
@@ -275,6 +297,13 @@ body {
     border-radius: 5px;
     cursor: pointer;
     font-size: 11px;
+    transition: color .2s ease,
+                background .2s ease,
+                border-color .2s ease;
+}
+
+.filter-btn:hover {
+    color: var(--yellow);
 }
 
 .filter-btn.active {
@@ -289,7 +318,10 @@ body {
     font-size: 11px;
 }
 
-/* PROGRESS */
+
+/* =================================
+   DAILY PROGRESS
+================================= */
 
 .progress-area {
     margin-bottom: 20px;
@@ -323,7 +355,10 @@ body {
     transition: width .4s ease;
 }
 
-/* TASK ITEMS */
+
+/* =================================
+   TASK LIST
+================================= */
 
 .task-list {
     display: flex;
@@ -340,6 +375,8 @@ body {
     align-items: center;
     gap: 12px;
     animation: taskAppear .3s ease;
+    transition: border-color .2s ease,
+                background .2s ease;
 }
 
 @keyframes taskAppear {
@@ -347,6 +384,7 @@ body {
         opacity: 0;
         transform: translateY(8px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -363,6 +401,7 @@ body {
     width: 17px;
     height: 17px;
     cursor: pointer;
+    flex-shrink: 0;
 }
 
 .task-details {
@@ -390,6 +429,7 @@ body {
 .task-actions {
     display: flex;
     gap: 7px;
+    flex-shrink: 0;
 }
 
 .task-actions button {
@@ -400,6 +440,8 @@ body {
     padding: 7px 9px;
     cursor: pointer;
     font-size: 10px;
+    transition: color .2s ease,
+                border-color .2s ease;
 }
 
 .task-actions button:hover {
@@ -407,22 +449,23 @@ body {
     border-color: var(--yellow);
 }
 
-/* EMPTY STATE */
 
-.empty-state {
+/* =================================
+   EMPTY TASK MESSAGE
+================================= */
+
+.empty-message {
     text-align: center;
     padding: 35px 10px;
     color: #777;
     font-size: 12px;
+    letter-spacing: .3px;
 }
 
-.empty-state .empty-symbol {
-    color: var(--yellow);
-    font-size: 30px;
-    margin-bottom: 10px;
-}
 
-/* FOOTER */
+/* =================================
+   TASK FOOTER
+================================= */
 
 .task-footer {
     display: flex;
@@ -446,11 +489,17 @@ body {
     cursor: pointer;
     font-size: 9px;
     letter-spacing: 1px;
+    transition: color .2s ease;
 }
 
 .task-footer button:hover {
     color: var(--yellow);
 }
+
+
+/* =================================
+   MAIN FOOTER
+================================= */
 
 .footer {
     display: flex;
@@ -462,9 +511,13 @@ body {
     letter-spacing: 2px;
 }
 
-/* MOBILE */
+
+/* =================================
+   MOBILE RESPONSIVENESS
+================================= */
 
 @media (max-width: 600px) {
+
     body {
         padding: 18px 10px;
     }
@@ -510,8 +563,57 @@ body {
         font-size: 10px;
     }
 
+    .task-item {
+        flex-wrap: wrap;
+    }
+
+    .task-actions {
+        margin-left: 29px;
+    }
+
     .footer {
         font-size: 8px;
         gap: 10px;
+    }
+}
+
+
+/* =================================
+   SMALL SCREEN ADJUSTMENTS
+================================= */
+
+@media (max-width: 380px) {
+
+    .hero-clock {
+        right: 15px;
+    }
+
+    .hero h1 {
+        font-size: 60px;
+    }
+
+    .task-section {
+        padding: 18px 12px;
+    }
+
+    .task-form {
+        gap: 6px;
+    }
+
+    .task-form input {
+        padding: 12px 9px;
+        font-size: 11px;
+    }
+
+    .task-form button {
+        padding: 0 9px;
+    }
+
+    .filters {
+        gap: 2px;
+    }
+
+    .filter-btn {
+        padding: 8px;
     }
 }
