@@ -6,7 +6,7 @@ I built this project to practise frontend development while creating something u
 
 ## Preview
 
-![To-Do List](screenshots/todo-preview.png)
+<img width="1182" height="731" alt="to-do list preview" src="https://github.com/user-attachments/assets/f06f4cec-845f-40d2-be8f-8b328d0b1005" />
 
 ## Features
 
