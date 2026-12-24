@@ -1,17 +1,20 @@
 
+/* =====================================
+   ELEMENTS
+===================================== */
+
 const taskForm = document.getElementById("task-form");
 const taskInput = document.getElementById("task-input");
 const taskList = document.getElementById("task-list");
-const emptyState = document.getElementById("empty-state");
 const searchInput = document.getElementById("search-input");
 
 const remainingCount = document.getElementById("remaining-count");
 const totalCount = document.getElementById("total-count");
-const progressBar = document.getElementById("progress-bar");
-const progressText = document.getElementById("progress-text");
+const progressBar = document.getElementById("progress-fill");
+const progressText = document.getElementById("progress-percent");
 
 const clearCompletedBtn = document.getElementById("clear-completed");
-const filterButtons = document.querySelectorAll(".filter");
+const filterButtons = document.querySelectorAll(".filter-btn");
 
 const STORAGE_KEY = "todo-list-tasks";
 
@@ -20,53 +23,27 @@ let currentFilter = "all";
 let searchTerm = "";
 
 
-/* LOAD SAVED TASKS */
+/* =====================================
+   LOCAL STORAGE
+===================================== */
 
 function loadTasks() {
     try {
-        const savedTasks = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        return Array.isArray(savedTasks) ? savedTasks : [];
-    } catch {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return Array.isArray(saved) ? saved : [];
+    } catch (error) {
         return [];
     }
 }
-
-
-/* SAVE TASKS */
 
 function saveTasks() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }
 
 
-/* GENERATE UNIQUE ID */
-
-function generateId() {
-    return Date.now().toString(36) +
-        Math.random().toString(36).slice(2);
-}
-
-
-/* FORMAT CREATION TIME */
-
-function formatTaskTime(timestamp) {
-
-    if (!timestamp) {
-        return "Previously added";
-    }
-
-    return new Date(timestamp).toLocaleString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true
-    });
-}
-
-
-/* ADD TASK */
+/* =====================================
+   ADD TASK
+===================================== */
 
 taskForm.addEventListener("submit", function(event) {
 
@@ -74,10 +51,13 @@ taskForm.addEventListener("submit", function(event) {
 
     const title = taskInput.value.trim();
 
-    if (title === "") return;
+    if (title.length === 0) {
+        taskInput.focus();
+        return;
+    }
 
     const newTask = {
-        id: generateId(),
+        id: Date.now().toString() + Math.random().toString(36).slice(2),
         title: title,
         completed: false,
         createdAt: Date.now()
@@ -85,46 +65,104 @@ taskForm.addEventListener("submit", function(event) {
 
     tasks.unshift(newTask);
 
+    // Clear input immediately
+    taskInput.value = "";
+    searchInput.value = "";
+    searchTerm = "";
+
+    // Show newly added task
+    currentFilter = "all";
+    updateFilterButtons();
+
     saveTasks();
     renderTasks();
 
-    taskInput.value = "";
+    // Ready for next task
     taskInput.focus();
+
 });
 
 
-/* FILTER BUTTONS */
+/* =====================================
+   FILTER BUTTONS
+===================================== */
+
+function updateFilterButtons() {
+
+    filterButtons.forEach(button => {
+
+        const isActive = button.dataset.filter === currentFilter;
+
+        button.classList.toggle("active", isActive);
+
+    });
+
+}
 
 filterButtons.forEach(button => {
 
-    button.addEventListener("click", function() {
+    button.addEventListener("click", function(event) {
 
-        currentFilter = button.dataset.filter;
+        event.preventDefault();
 
-        filterButtons.forEach(btn => {
-            btn.classList.remove("active");
-        });
+        const selectedFilter = this.dataset.filter;
 
-        button.classList.add("active");
+        if (!["all", "active", "completed"].includes(selectedFilter)) {
+            return;
+        }
 
+        currentFilter = selectedFilter;
+
+        updateFilterButtons();
         renderTasks();
+
     });
 
 });
 
 
-/* SEARCH TASKS */
+/* =====================================
+   SEARCH
+===================================== */
 
 searchInput.addEventListener("input", function() {
 
-    searchTerm = searchInput.value.toLowerCase().trim();
+    searchTerm = this.value.toLowerCase().trim();
 
     renderTasks();
 
 });
 
 
-/* EDIT AND DELETE EVENTS */
+/* =====================================
+   TASK CHECKBOX
+===================================== */
+
+taskList.addEventListener("change", function(event) {
+
+    if (!event.target.matches(".task-check")) {
+        return;
+    }
+
+    const taskItem = event.target.closest(".task-item");
+
+    if (!taskItem) return;
+
+    const task = tasks.find(item => item.id === taskItem.dataset.id);
+
+    if (!task) return;
+
+    task.completed = event.target.checked;
+
+    saveTasks();
+    renderTasks();
+
+});
+
+
+/* =====================================
+   EDIT AND DELETE
+===================================== */
 
 taskList.addEventListener("click", function(event) {
 
@@ -136,44 +174,22 @@ taskList.addEventListener("click", function(event) {
 
     if (!taskItem) return;
 
-    const taskId = taskItem.dataset.id;
+    const id = taskItem.dataset.id;
 
     if (button.classList.contains("edit-btn")) {
-        editTask(taskId);
+        editTask(id);
     }
 
     if (button.classList.contains("delete-btn")) {
-        deleteTask(taskId);
+        deleteTask(id);
     }
 
 });
 
 
-/* COMPLETE TASK */
-
-taskList.addEventListener("change", function(event) {
-
-    if (!event.target.classList.contains("task-check")) return;
-
-    const taskItem = event.target.closest(".task-item");
-
-    if (!taskItem) return;
-
-    const task = tasks.find(item => item.id === taskItem.dataset.id);
-
-    if (task) {
-
-        task.completed = event.target.checked;
-
-        saveTasks();
-        renderTasks();
-
-    }
-
-});
-
-
-/* EDIT TASK */
+/* =====================================
+   EDIT TASK
+===================================== */
 
 function editTask(id) {
 
@@ -187,7 +203,7 @@ function editTask(id) {
 
     const cleanTitle = updatedTitle.trim();
 
-    if (cleanTitle === "") {
+    if (!cleanTitle) {
         alert("Task cannot be empty.");
         return;
     }
@@ -196,10 +212,13 @@ function editTask(id) {
 
     saveTasks();
     renderTasks();
+
 }
 
 
-/* DELETE TASK WITH CONFIRMATION */
+/* =====================================
+   DELETE TASK
+===================================== */
 
 function deleteTask(id) {
 
@@ -207,20 +226,23 @@ function deleteTask(id) {
 
     if (!task) return;
 
-    const confirmDelete = confirm(
+    const confirmed = confirm(
         `Are you sure you want to delete "${task.title}"?`
     );
 
-    if (!confirmDelete) return;
+    if (!confirmed) return;
 
     tasks = tasks.filter(item => item.id !== id);
 
     saveTasks();
     renderTasks();
+
 }
 
 
-/* CLEAR COMPLETED TASKS */
+/* =====================================
+   CLEAR COMPLETED
+===================================== */
 
 clearCompletedBtn.addEventListener("click", function() {
 
@@ -231,20 +253,43 @@ clearCompletedBtn.addEventListener("click", function() {
         return;
     }
 
-    const confirmClear = confirm(
+    const confirmed = confirm(
         `Delete all ${completedCount} completed tasks?`
     );
 
-    if (!confirmClear) return;
+    if (!confirmed) return;
 
     tasks = tasks.filter(task => !task.completed);
 
     saveTasks();
     renderTasks();
+
 });
 
 
-/* DISPLAY TASKS */
+/* =====================================
+   FORMAT TASK TIME
+===================================== */
+
+function formatTaskTime(timestamp) {
+
+    if (!timestamp) return "Previously added";
+
+    return new Date(timestamp).toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+    });
+
+}
+
+
+/* =====================================
+   DISPLAY TASKS
+===================================== */
 
 function renderTasks() {
 
@@ -283,11 +328,7 @@ function renderTasks() {
         checkbox.type = "checkbox";
         checkbox.className = "task-check";
         checkbox.checked = task.completed;
-
-        checkbox.setAttribute(
-            "aria-label",
-            "Mark task complete"
-        );
+        checkbox.setAttribute("aria-label", "Complete task");
 
 
         const details = document.createElement("div");
@@ -304,9 +345,7 @@ function renderTasks() {
         const taskTime = document.createElement("span");
 
         taskTime.className = "task-time";
-
-        taskTime.textContent =
-            "ADDED · " + formatTaskTime(task.createdAt);
+        taskTime.textContent = "ADDED · " + formatTaskTime(task.createdAt);
 
 
         details.append(taskText, taskTime);
@@ -319,16 +358,16 @@ function renderTasks() {
 
         const editButton = document.createElement("button");
 
+        editButton.type = "button";
         editButton.className = "edit-btn";
         editButton.textContent = "EDIT";
-        editButton.type = "button";
 
 
         const deleteButton = document.createElement("button");
 
+        deleteButton.type = "button";
         deleteButton.className = "delete-btn";
         deleteButton.textContent = "DELETE";
-        deleteButton.type = "button";
 
 
         actions.append(editButton, deleteButton);
@@ -340,17 +379,32 @@ function renderTasks() {
     });
 
 
-    emptyState.classList.toggle(
-        "hidden",
-        filteredTasks.length > 0
-    );
+    // Empty message
+
+    if (filteredTasks.length === 0) {
+
+        const message = document.createElement("p");
+
+        message.className = "empty-message";
+
+        if (tasks.length === 0) {
+            message.textContent = "No tasks yet. Add your first task.";
+        } else {
+            message.textContent = "No matching tasks found.";
+        }
+
+        taskList.appendChild(message);
+
+    }
 
     updateStats();
 
 }
 
 
-/* UPDATE STATISTICS */
+/* =====================================
+   UPDATE STATISTICS
+===================================== */
 
 function updateStats() {
 
@@ -364,7 +418,7 @@ function updateStats() {
 
     remainingCount.textContent = remaining;
 
-    totalCount.textContent = `${tasks.length} tasks`;
+    totalCount.textContent = `${tasks.length} TOTAL TASKS`;
 
     progressText.textContent = `${progress}%`;
 
@@ -373,7 +427,9 @@ function updateStats() {
 }
 
 
-/* KEYBOARD SHORTCUT */
+/* =====================================
+   KEYBOARD SHORTCUT
+===================================== */
 
 document.addEventListener("keydown", function(event) {
 
@@ -383,13 +439,14 @@ document.addEventListener("keydown", function(event) {
     ) {
 
         event.preventDefault();
-
         taskInput.focus();
 
     }
 
-    if (event.key === "Escape" &&
-        document.activeElement === taskInput) {
+    if (
+        event.key === "Escape" &&
+        document.activeElement === taskInput
+    ) {
 
         taskInput.blur();
 
@@ -398,21 +455,23 @@ document.addEventListener("keydown", function(event) {
 });
 
 
-/* LIVE INDIAN CLOCK */
+/* =====================================
+   LIVE INDIAN CLOCK
+===================================== */
 
 function updateLiveClock() {
 
-    const now = new Date();
+    const clock = document.getElementById("live-clock");
 
-    const time = now.toLocaleTimeString("en-IN", {
+    if (!clock) return;
+
+    clock.textContent = new Date().toLocaleTimeString("en-IN", {
         timeZone: "Asia/Kolkata",
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",
         hour12: false
     });
-
-    document.getElementById("live-clock").textContent = time;
 
 }
 
@@ -421,17 +480,27 @@ updateLiveClock();
 setInterval(updateLiveClock, 1000);
 
 
-/* CURRENT DATE */
+/* =====================================
+   CURRENT DATE
+===================================== */
 
-document.getElementById("today-date").textContent =
-    new Date().toLocaleDateString("en-IN", {
+const dateElement = document.getElementById("today-date");
+
+if (dateElement) {
+
+    dateElement.textContent = new Date().toLocaleDateString("en-IN", {
         timeZone: "Asia/Kolkata",
         day: "2-digit",
         month: "short",
         year: "numeric"
     }).toUpperCase();
 
+}
 
-/* INITIAL DISPLAY */
 
+/* =====================================
+   INITIALIZE
+===================================== */
+
+updateFilterButtons();
 renderTasks();
