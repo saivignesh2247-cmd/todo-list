@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <main class="app">
+
+        <header class="hero">
+
+            <div class="hero-top">
+                <span>PERSONAL TASK MANAGER</span>
+            </div>
+
+            <div class="hero-content">
+
+                <div class="bat-logo">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 512 256"
+                         role="img"
+                         aria-label="Bat emblem">
+                        <path fill="currentColor" d="
+                        M256 18
+                        L224 67
+                        C174 43 110 42 22 76
+                        C55 91 75 119 92 151
+                        C124 132 153 129 184 150
+                        C207 166 232 195 256 238
+                        C280 195 305 166 328 150
+                        C359 129 388 132 420 151
+                        C437 119 457 91 490 76
+                        C402 42 338 43 288 67
+                        Z"/>
+                    </svg>
+                </div>
+
+                <p class="hero-eyebrow">PLAN • ORGANIZE • ACHIEVE</p>
+
+                <h1>TO-DO<br><span>LIST.</span></h1>
+
+                <p class="hero-subtitle">
+                    Stay sharp. Complete every task.
+                </p>
+
+            </div>
+
+            <div class="hero-clock">
+                <div id="live-clock">00:00:00</div>
+                <span>CURRENT TIME</span>
+                <small>INDIA · IST</small>
+            </div>
+
+            <div class="hero-bottom">
+                <span>YOUR DAILY MISSIONS</span>
+                <span id="today-date"></span>
+            </div>
+
+            <div class="bat-shadow">BAT</div>
+
+        </header>
+
+
+        <section class="task-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">MISSION CONTROL</p>
+                    <h2>My Tasks</h2>
+                </div>
+
+                <div class="remaining-box">
+                    <span id="remaining-count">0</span>
+                    <small>REMAINING</small>
+                </div>
+            </div>
+
+
+            <form class="task-form" id="task-form">
+                <input
+                    type="text"
+                    id="task-input"
+                    placeholder="What needs to be done?"
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit">ADD TASK <span>+</span></button>
+            </form>
+
+
+            <div class="task-toolbar">
+
+                <div class="filters">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="active">Active</button>
+                    <button class="filter-btn" data-filter="completed">Completed</button>
+                </div>
+
+                <input
+                    type="search"
+                    id="search-input"
+                    placeholder="Search tasks..."
+                >
+
+            </div>
+
+
+            <div class="progress-area">
+                <div class="progress-info">
+                    <span>DAILY PROGRESS</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+
+            <div class="task-list" id="task-list"></div>
+
+
+            <div class="task-footer">
+                <span id="total-count">0 TOTAL TASKS</span>
+                <button id="clear-completed">CLEAR COMPLETED</button>
+            </div>
+
+        </section>
+
+
+        <footer class="footer">
+            <span>ONE TASK AT A TIME</span>
+            <span>STAY FOCUSED. STAY SHARP.</span>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
